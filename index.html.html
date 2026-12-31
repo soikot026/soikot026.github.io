@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Saikot Chandra Barman — Support Engineer (NOC)</title>
+<meta name="description" content="Terminal-style portfolio of Saikot Chandra Barman, Support Engineer (NOC) at Xplore Net BD, Dhaka. MikroTik, OLT, Linux, Zabbix, Docker." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,800;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060606; --panel:#0b0b0d; --panel2:#101014;
+    --line:#3a2430; --line-soft:#241a20;
+    --ink:#e8e4d8; --dim:#9a958a; --faint:#5f5b54;
+    --pink:#ff5c8a; --pink-dim:#c94f73; --green:#4ade80; --amber:#f5b942; --cyan:#5fd4d0;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:15px; line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  ::selection{background:var(--pink);color:#0b0b0d}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{color:var(--pink);text-decoration:underline;text-underline-offset:3px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px 64px}
+
+  /* scanlines */
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:50;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);
+  }
+
+  /* ---------- top bar ---------- */
+  header.top{
+    display:flex; align-items:flex-start; gap:18px; flex-wrap:wrap;
+    padding:20px 0 14px;
+  }
+  .brand{
+    font-family:"Pinyon Script",cursive; font-size:40px; line-height:1;
+    color:var(--ink); white-space:nowrap; padding-top:2px;
+  }
+  nav.main{flex:1; min-width:260px; text-align:center}
+  nav.main .row{display:flex; flex-wrap:wrap; justify-content:center; gap:2px 14px}
+  nav.main a{
+    color:var(--dim); font-size:12.5px; letter-spacing:.14em; font-weight:600;
+    padding:8px 2px; min-height:36px; display:inline-flex; align-items:center;
+  }
+  nav.main a b{color:var(--pink-dim); font-weight:600}
+  nav.main a:hover{color:var(--ink); text-decoration:none}
+  nav.main a:hover b{color:var(--pink)}
+  .topmail{font-size:13px; padding:10px 0; white-space:nowrap}
+  .topmail a{color:var(--ink); border-bottom:1px dotted var(--pink-dim); padding-bottom:2px}
+  .topmail a:hover{color:var(--pink); text-decoration:none}
+
+  /* ---------- terminal window ---------- */
+  .term{
+    border:1px solid var(--line); background:var(--panel);
+    box-shadow:0 0 0 1px #000, 0 24px 60px rgba(0,0,0,.65);
+  }
+  .term-head{
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    padding:9px 16px; border-bottom:1px solid var(--line-soft);
+    background:linear-gradient(180deg,#17121a,#100d13);
+    font-size:11.5px; letter-spacing:.22em; color:var(--dim); font-weight:600;
+  }
+  .term-head .dots{color:var(--pink-dim); letter-spacing:.3em}
+  .term-body{padding:26px 28px 22px}
+
+  .hero{display:grid; grid-template-columns:auto 1fr; gap:14px 44px; align-items:start}
+  pre.ascii{
+    margin:0; color:#d8d2c2; font-family:inherit; font-weight:600;
+    font-size:9.6px; line-height:1.12; letter-spacing:.5px; user-select:none;
+    text-shadow:0 0 6px rgba(232,228,216,.25);
+  }
+  .who{color:var(--pink); font-weight:800; font-size:17px}
+  .who-rule{color:var(--faint); margin:2px 0 16px; letter-spacing:2px}
+  dl.info{margin:0; display:grid; grid-template-columns:118px 1fr; row-gap:9px; column-gap:14px}
+  dl.info dt{color:var(--pink); font-weight:600}
+  dl.info dd{margin:0; color:var(--ink)}
+  dl.info dd .dim{color:var(--dim)}
+  .palette{display:flex; margin-top:22px; width:252px; max-width:100%}
+  .palette span{flex:1; height:16px}
+  .roleline{margin-top:20px; color:var(--dim); font-size:14px}
+  .roleline .prompt{color:var(--green); font-weight:800}
+  #roleText{color:var(--amber); font-weight:600}
+  .cursor{display:inline-block; width:9px; height:1.05em; background:var(--ink);
+    vertical-align:text-bottom; margin-left:3px; animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.cursor{animation:none} html{scroll-behavior:auto}}
+
+  /* ---------- interactive prompt ---------- */
+  .shell{margin-top:26px; border-top:1px dashed var(--line-soft); padding-top:18px}
+  .shell-hint{color:var(--faint); font-size:12.5px; margin:0 0 10px}
+  .shell-hint b{color:var(--dim); font-weight:600}
+  #shellOut{white-space:pre-wrap; word-break:break-word; font-size:13.5px; color:var(--dim); margin:0}
+  #shellOut .cmd{color:var(--ink)}
+  #shellOut .p{color:var(--green); font-weight:800}
+  .shell-line{display:flex; align-items:center; gap:8px; margin-top:6px}
+  .shell-line .p{color:var(--green); font-weight:800; white-space:nowrap; font-size:13.5px}
+  .shell-line .p .path{color:var(--cyan)}
+  #shellIn{
+    flex:1; min-width:0; background:transparent; border:0; outline:0;
+    color:var(--ink); font:inherit; font-size:14px; caret-color:var(--pink);
+    min-height:36px; padding:4px 0;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .chips button{
+    font:inherit; font-size:12.5px; color:var(--dim); background:var(--panel2);
+    border:1px solid var(--line-soft); padding:8px 12px; min-height:36px; cursor:pointer;
+  }
+  .chips button:hover{color:var(--pink); border-color:var(--pink-dim)}
+
+  /* ---------- sections ---------- */
+  section{margin-top:44px; scroll-margin-top:18px}
+  .sec-cmd{font-size:14px; color:var(--dim); margin:0 0 4px}
+  .sec-cmd .p{color:var(--green); font-weight:800}
+  .sec-cmd .path{color:var(--cyan)}
+  h2.sec-title{
+    margin:0 0 18px; font-size:21px; font-weight:800; letter-spacing:.04em; color:var(--ink);
+  }
+  h2.sec-title::after{content:""; display:block; height:1px; margin-top:10px;
+    background:linear-gradient(90deg,var(--pink-dim),transparent 70%)}
+  .panel{border:1px solid var(--line-soft); background:var(--panel); padding:22px 24px}
+  .panel p{margin:0 0 14px; color:#cfcabd}
+  .panel p:last-child{margin-bottom:0}
+  .panel .hl{color:var(--amber)}
+  .panel .pk{color:var(--pink)}
+
+  .job{padding:18px 0; border-bottom:1px dashed var(--line-soft)}
+  .job:first-child{padding-top:2px}
+  .job:last-child{border-bottom:0; padding-bottom:2px}
+  .job h3{margin:0; font-size:16.5px; font-weight:800}
+  .job h3 .at{color:var(--pink)}
+  .job .meta{color:var(--faint); font-size:12.5px; letter-spacing:.06em; margin:3px 0 9px}
+  .job ul{margin:0; padding-left:20px; color:#cfcabd}
+  .job li{margin:4px 0}
+  .job li::marker{color:var(--pink-dim)}
+
+  .projects{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .proj{border:1px solid var(--line-soft); background:var(--panel); padding:20px 22px}
+  .proj:hover{border-color:var(--line)}
+  .proj .file{color:var(--faint); font-size:12px; margin:0 0 8px}
+  .proj .file b{color:var(--cyan); font-weight:600}
+  .proj h3{margin:0 0 8px; font-size:16px; font-weight:800}
+  .proj p{margin:0 0 12px; color:#cfcabd; font-size:14px}
+  .tags{display:flex; flex-wrap:wrap; gap:6px}
+  .tags span{font-size:11.5px; color:var(--dim); border:1px solid var(--line-soft);
+    padding:3px 9px; background:var(--panel2)}
+
+  .skills{display:grid; grid-template-columns:1fr 1fr; gap:8px 44px}
+  .skill{padding:9px 0; border-bottom:1px dotted var(--line-soft)}
+  .skill .row{display:flex; justify-content:space-between; gap:12px; font-size:14px}
+  .skill .name{font-weight:600}
+  .skill .lvl{color:var(--faint); font-size:12px; letter-spacing:.08em}
+  .skill .bar{font-size:13px; letter-spacing:2px; margin-top:2px; white-space:nowrap; overflow:hidden}
+  .skill .bar .on{color:var(--green)}
+  .skill .bar .off{color:#2c2c30}
+
+  .contact-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 36px}
+  .contact-grid .item{display:flex; gap:14px; padding:10px 0; border-bottom:1px dotted var(--line-soft); font-size:14px; flex-wrap:wrap}
+  .contact-grid .k{color:var(--pink); font-weight:600; min-width:96px}
+  .contact-grid .v{word-break:break-all}
+  .status{margin-top:18px; color:var(--dim); font-size:14px}
+  .status .dot{color:var(--green)}
+  .btns{display:flex; flex-wrap:wrap; gap:12px; margin-top:20px}
+  .btn{
+    display:inline-flex; align-items:center; min-height:44px; padding:10px 20px;
+    border:1px solid var(--pink-dim); color:var(--pink); font-weight:800; font-size:13.5px;
+    letter-spacing:.08em; background:transparent;
+  }
+  .btn:hover{background:var(--pink); color:#0b0b0d; text-decoration:none}
+  .btn.ghost{border-color:var(--line); color:var(--dim)}
+  .btn.ghost:hover{background:var(--panel2); color:var(--ink)}
+
+  footer{margin-top:52px; color:var(--faint); font-size:12.5px; text-align:center}
+  footer .p{color:var(--green); font-weight:800}
+  footer .path{color:var(--cyan)}
+
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr; justify-items:center}
+    .hero-info{width:100%}
+    pre.ascii{font-size:8.2px}
+    .projects,.skills,.contact-grid{grid-template-columns:1fr}
+    .term-body{padding:22px 18px 18px}
+    .brand{font-size:34px}
+    header.top{justify-content:center; text-align:center}
+    nav.main{order:3; flex-basis:100%}
+    .topmail{order:2}
+  }
+  @media (max-width:430px){
+    pre.ascii{font-size:6.9px; letter-spacing:0}
+    dl.info{grid-template-columns:96px 1fr; font-size:13.5px}
+    body{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">Saikot Chandra Barman</div>
+    <nav class="main" aria-label="Sections">
+      <div class="row">
+        <a href="#about"><b>[</b> ABOUT <b>]</b></a>
+        <a href="#career"><b>[</b> CAREER <b>]</b></a>
+        <a href="#projects"><b>[</b> PROJECTS <b>]</b></a>
+        <a href="#skills"><b>[</b> SKILLS <b>]</b></a>
+        <a href="#contact"><b>[</b> RESUME <b>]</b></a>
+      </div>
+      <div class="row">
+        <a href="https://github.com/soikot026" target="_blank" rel="noopener"><b>[</b> GITHUB <b>]</b></a>
+        <a href="https://www.linkedin.com/in/saikotchandrabarmon" target="_blank" rel="noopener"><b>[</b> LINKEDIN <b>]</b></a>
+        <a href="https://saikot.xyz" target="_blank" rel="noopener"><b>[</b> SAIKOT.XYZ <b>]</b></a>
+      </div>
+    </nav>
+    <div class="topmail"><a href="mailto:soikotr0@gmail.com">soikotr0@gmail.com</a></div>
+  </header>
+
+  <!-- ============ HERO TERMINAL ============ -->
+  <div class="term">
+    <div class="term-head">
+      <span><span class="dots">●●●</span>&nbsp;&nbsp;GUEST@SAIKOT</span>
+      <span>SESSION: READ-ONLY</span>
+    </div>
+    <div class="term-body">
+      <div class="hero">
+        <pre class="ascii" aria-label="ASCII portrait of Saikot Chandra Barman">                            @%x+;;::::;;*x#
+                         %+:................:+@
+                      @+......................:++x
+                     x............................*
+                    +..............:;;+++*+;:......+@
+                    :........:;+*x%%%%%%%%xxx*;.....+
+                    :...;+**x%%####%#%%%xxxxxx*:....#
+                    *...+**xx%%###%%#%%%%%%xxx*+...*
+                    @..;++++****x%%#%%x****++***:.:
+                     ;.+*+;;;::::;*%x+::.::::;+*;.+
+                    *+:+x*+;;;;;;;*#%;;;;::;;+*x+:+*
+                   @*x+*x%%%%%%xxxx%%*x%x%%%##%%*;**@
+                    %*++x%%#####xx%##%x%####%%x*++*%
+                    @x+++*x%%##%x**x*+*x##%xx*++;*x
+                     @#++**xxxx*+;++;:+*xxx**+++*#@
+                       x;*****;:;;++;;:::+**+++;@
+                        +;+++*xxxx*******++++;:%
+                         ;.:;+*xxxxxxxx*++;;:.x
+                         x:.....::::.........:
+                        x++;:..............::**@
+                      %:.#%+++;;;::::.:::;;;* +.x
+                 @%x+;...# @x**+++;;;;;;;;+%  ;..:+*%@
+            #%*;:........+   @%**+++++++*#   #........:;+x#@
+     @%x*;::..............@     #x****x#     +.............::;+*%#@
+#*+;:.....................+     @%xx*x@     #:....................::;+
+...........................#  x..:::...:x   +.........................
+...........................+ @#+.......:x@ #:.........................
+...........................:#   @;....x    *..........................
+............................x     ...+     ;..........................
+............................;    *.:..%   #...........................
+............................:@  x..:..:@  *...........................
+.............................x @:..:...*  ;...........................
+.............................; %..::...; @:...........................
+..............................#x..:::..: x............................
+..............................++...:::.:@;............................
+......::::::::::::::::::::::::;;:::;;;::%:::::::::::::::::..........:.</pre>
+        <div class="hero-info">
+          <div class="who">saikot@saikot.xyz</div>
+          <div class="who-rule">------------------</div>
+          <dl class="info">
+            <dt>Role</dt><dd>Support Engineer (NOC) <span class="dim">· Xplore Net BD</span></dd>
+            <dt>Degree</dt><dd>Diploma in Computer Engineering</dd>
+            <dt>Studying</dt><dd>BSc in CSE, University of South Asia</dd>
+            <dt>Based in</dt><dd>Dhaka, Bangladesh</dd>
+            <dt>Experience</dt><dd>1.5 years <span class="dim">· ISP network operations</span></dd>
+            <dt>Skills</dt><dd>MikroTik · OLT · Linux · Zabbix<br>Docker · GitHub Actions · Python</dd>
+            <dt>Email</dt><dd><a href="mailto:soikotr0@gmail.com">soikotr0@gmail.com</a></dd>
+          </dl>
+          <div class="palette" aria-hidden="true">
+            <span style="background:#e8e4d8"></span><span style="background:#c9bfa5"></span><span style="background:#ff5c8a"></span><span style="background:#c94f73"></span><span style="background:#4ade80"></span><span style="background:#2f9e63"></span><span style="background:#f5b942"></span><span style="background:#5fd4d0"></span>
+          </div>
+          <p class="roleline"><span class="prompt">$</span> whoami → <span id="roleText">Support Engineer (NOC)</span><span class="cursor" aria-hidden="true"></span></p>
+        </div>
+      </div>
+
+      <!-- interactive shell -->
+      <div class="shell">
+        <p class="shell-hint">This terminal works. Type <b>help</b> and press Enter — or tap a command:</p>
+        <div id="shellOut" aria-live="polite"></div>
+        <form class="shell-line" id="shellForm" autocomplete="off">
+          <span class="p">guest@saikot:<span class="path">~</span>$</span>
+          <input id="shellIn" type="text" placeholder="type a command…" aria-label="Terminal command input" autocapitalize="off" autocorrect="off" spellcheck="false">
+        </form>
+        <div class="chips">
+          <button type="button" data-cmd="help">help</button>
+          <button type="button" data-cmd="about">about</button>
+          <button type="button" data-cmd="skills">skills</button>
+          <button type="button" data-cmd="projects">projects</button>
+          <button type="button" data-cmd="contact">contact</button>
+          <button type="button" data-cmd="clear">clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about">
+    <p class="sec-cmd"><span class="p">guest@saikot:</span><span class="path">~</span>$ cat about.txt</p>
+    <h2 class="sec-title">ABOUT</h2>
+    <div class="panel">
+      <p>I am a <span class="hl">Support Engineer in the NOC department of Xplore Net BD</span>, an ISP in Dhaka, Bangladesh, with 1.5 years of experience keeping customer networks online. My daily work is network monitoring, MikroTik and OLT troubleshooting, and resolving connectivity issues before customers notice them.</p>
+      <p>Outside the NOC, I build home labs to learn by doing — a <span class="pk">Zabbix + Grafana</span> monitoring stack, <span class="pk">BGP routing with FRR and MikroTik CHR</span>, and Linux servers on VMware. I completed a DevOps internship with <span class="hl">Grade A</span>, working with Docker, GitHub Actions and deployment basics, and I am now studying for a BSc in Computer Science and Engineering at the University of South Asia.</p>
+      <p>My direction is simple: <span class="hl">network engineering + automation</span>. I want to be the engineer who can fix the link at 3 AM — and then automate the check so it pages nobody next time.</p>
+    </div>
+  </section>
+
+  <!-- ============ CAREER ============ -->
+  <section id="career">
+    <p class="sec-cmd"><span class="p">guest@saikot:</span><span class="path">~</span>$ cat career.log</p>
+    <h2 class="sec-title">CAREER</h2>
+    <div class="panel">
+      <div class="job">
+        <h3>Support Engineer (NOC) <span class="at">@ Xplore Net BD</span></h3>
+        <p class="meta">DHAKA, BANGLADESH · ISP NETWORK OPERATIONS · 1.5 YEARS</p>
+        <ul>
+          <li>Monitor the ISP network and respond to link, OLT and customer-side faults</li>
+          <li>Configure and troubleshoot MikroTik routers and BDCOM / ECOM OLTs (GPON &amp; EPON)</li>
+          <li>Resolve customer connectivity issues and support RADIUS user management</li>
+          <li>Work rotating shifts, including night duty, to keep the network watched 24/7</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3>DevOps Intern <span class="at">— Grade A</span></h3>
+        <p class="meta">INTERNSHIP · DOCKER · CI/CD · CLOUD BASICS</p>
+        <ul>
+          <li>Containerised services with Docker and automated builds with GitHub Actions</li>
+          <li>Worked with nginx, Python scripts and cloud deployment basics</li>
+          <li>Finished the internship with Grade A</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3>Education &amp; Training</h3>
+        <p class="meta">BSc CSE (EVENING) · DIPLOMA IN COMPUTER · CCNA / MTCNA</p>
+        <ul>
+          <li>BSc in Computer Science and Engineering, University of South Asia (Batch 46, evening)</li>
+          <li>Diploma in Computer Engineering, Kurigram Polytechnic Institute</li>
+          <li>CCNA and MTCNA industrial attachment training</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section id="projects">
+    <p class="sec-cmd"><span class="p">guest@saikot:</span><span class="path">~/projects</span>$ ls -la</p>
+    <h2 class="sec-title">PROJECTS</h2>
+    <div class="projects">
+      <article class="proj">
+        <p class="file">drwxr-xr-x&nbsp; <b>zabbix-grafana-lab/</b></p>
+        <h3>Zabbix + Grafana Monitoring Lab</h3>
+        <p>Self-built monitoring stack on an Ubuntu VM: SNMP polling of MikroTik routers, Grafana dashboards, and a Telegram bot that pushes alerts to my phone when a link drops.</p>
+        <div class="tags"><span>Zabbix</span><span>Grafana</span><span>SNMP</span><span>Ubuntu</span><span>Telegram Bot</span></div>
+      </article>
+      <article class="proj">
+        <p class="file">drwxr-xr-x&nbsp; <b>frr-bgp-lab/</b></p>
+        <h3>FRR BGP Routing Lab</h3>
+        <p>eBGP session between FRR on Ubuntu (AS 65003) and a MikroTik CHR router (AS 65001), with route-maps controlling prefix exchange — built to learn how ISPs actually peer.</p>
+        <div class="tags"><span>FRR</span><span>BGP</span><span>MikroTik CHR</span><span>Routing</span></div>
+      </article>
+      <article class="proj">
+        <p class="file">drwxr-xr-x&nbsp; <b>mikrotik-home-lab/</b></p>
+        <h3>MikroTik CHR Home Lab</h3>
+        <p>Virtual MikroTik routers on VMware for practising routing, firewall, DHCP, RADIUS and user management safely before touching production equipment at work.</p>
+        <div class="tags"><span>MikroTik</span><span>RouterOS</span><span>RADIUS</span><span>VMware</span></div>
+      </article>
+      <article class="proj">
+        <p class="file">drwxr-xr-x&nbsp; <b>linux-server-lab/</b></p>
+        <h3>Linux Server Lab</h3>
+        <p>Ubuntu server practice: Apache and nginx web servers, DHCP server, SSH, users and permissions, services, logs and disk management — the DevOps foundation, one lesson at a time.</p>
+        <div class="tags"><span>Linux</span><span>nginx</span><span>Apache</span><span>SSH</span><span>Docker</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section id="skills">
+    <p class="sec-cmd"><span class="p">guest@saikot:</span><span class="path">~</span>$ ./skills --list</p>
+    <h2 class="sec-title">SKILLS</h2>
+    <div class="panel">
+      <div class="skills" id="skillGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT / RESUME ============ -->
+  <section id="contact">
+    <p class="sec-cmd"><span class="p">guest@saikot:</span><span class="path">~</span>$ cat contact.txt</p>
+    <h2 class="sec-title">CONTACT</h2>
+    <div class="panel">
+      <div class="contact-grid">
+        <div class="item"><span class="k">Email</span><span class="v"><a href="mailto:soikotr0@gmail.com">soikotr0@gmail.com</a></span></div>
+        <div class="item"><span class="k">Website</span><span class="v"><a href="https://saikot.xyz" target="_blank" rel="noopener">saikot.xyz</a></span></div>
+        <div class="item"><span class="k">LinkedIn</span><span class="v"><a href="https://www.linkedin.com/in/saikotchandrabarmon" target="_blank" rel="noopener">linkedin.com/in/saikotchandrabarmon</a></span></div>
+        <div class="item"><span class="k">GitHub</span><span class="v"><a href="https://github.com/soikot026" target="_blank" rel="noopener">github.com/soikot026</a></span></div>
+        <div class="item"><span class="k">Location</span><span class="v">Dhaka, Bangladesh</span></div>
+        <div class="item"><span class="k">Timezone</span><span class="v">Asia/Dhaka (UTC+6)</span></div>
+      </div>
+      <p class="status"><span class="dot">●</span> Open to remote NOC, network support and junior DevOps roles — comfortable working across time zones.</p>
+      <div class="btns">
+        <a class="btn" href="mailto:soikotr0@gmail.com?subject=Hello%20Saikot">$ mail saikot</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/saikotchandrabarmon" target="_blank" rel="noopener">[ LINKEDIN ]</a>
+        <a class="btn ghost" href="https://github.com/soikot026" target="_blank" rel="noopener">[ GITHUB ]</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="p">guest@saikot:</span><span class="path">~</span>$ exit<br>
+    © <span id="year"></span> Saikot Chandra Barman · Dhaka, Bangladesh · connection closed.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ---- rotating role line ---- */
+  var roles = ["Support Engineer (NOC)","Network Engineer","MikroTik & OLT Specialist","DevOps Learner","Linux Enthusiast"];
+  var roleEl = document.getElementById('roleText');
+  var ri = 0;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced){
+    setInterval(function(){
+      ri = (ri+1) % roles.length;
+      var target = roles[ri], cur = roleEl.textContent, i = cur.length;
+      var del = setInterval(function(){
+        i--; roleEl.textContent = cur.slice(0,i);
+        if(i<=0){ clearInterval(del);
+          var j=0;
+          var typ = setInterval(function(){
+            j++; roleEl.textContent = target.slice(0,j);
+            if(j>=target.length) clearInterval(typ);
+          }, 42);
+        }
+      }, 22);
+    }, 3400);
+  }
+
+  /* ---- skills bars ---- */
+  var skills = [
+    ["MikroTik RouterOS", 8, "ADVANCED"],
+    ["OLT (BDCOM / ECOM)", 8, "ADVANCED"],
+    ["Network Troubleshooting", 8, "ADVANCED"],
+    ["Zabbix & Grafana", 7, "PROFICIENT"],
+    ["Linux (Ubuntu)", 7, "PROFICIENT"],
+    ["BGP & Routing", 6, "INTERMEDIATE"],
+    ["Docker & GitHub Actions", 6, "INTERMEDIATE"],
+    ["Python Scripting", 5, "LEARNING"]
+  ];
+  var grid = document.getElementById('skillGrid');
+  skills.forEach(function(s){
+    var on = "", off = "";
+    for(var i=0;i<10;i++){ if(i<s[1]) on += "█"; else off += "█"; }
+    var d = document.createElement('div');
+    d.className = 'skill';
+    d.innerHTML = '<div class="row"><span class="name"></span><span class="lvl"></span></div>' +
+                  '<div class="bar" aria-hidden="true"><span class="on">'+on+'</span><span class="off">'+off+'</span></div>';
+    d.querySelector('.name').textContent = s[0];
+    d.querySelector('.lvl').textContent = s[2] + ' · ' + s[1] + '/10';
+    grid.appendChild(d);
+  });
+
+  /* ---- interactive shell ---- */
+  var out = document.getElementById('shellOut');
+  var form = document.getElementById('shellForm');
+  var input = document.getElementById('shellIn');
+  var history = [], hIdx = -1;
+
+  function print(text){
+    var div = document.createElement('div');
+    div.textContent = text;
+    out.appendChild(div);
+  }
+  function printCmd(cmd){
+    var div = document.createElement('div');
+    div.innerHTML = '<span class="p">guest@saikot:~$</span> <span class="cmd"></span>';
+    div.querySelector('.cmd').textContent = cmd;
+    out.appendChild(div);
+  }
+  function go(id){ var el = document.getElementById(id); if(el) el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}); }
+
+  var commands = {
+    help: function(){
+      print("Available commands:");
+      print("  about      who is Saikot");
+      print("  career     work history");
+      print("  projects   labs & builds");
+      print("  skills     skill list");
+      print("  contact    email & links");
+      print("  whoami     short answer");
+      print("  date       current date & time");
+      print("  clear      clear the terminal");
+      print("Tip: try 'sudo hire-me'");
+    },
+    about: function(){
+      print("Saikot Chandra Barman — Support Engineer (NOC) at Xplore Net BD, Dhaka.");
+      print("1.5 years of ISP experience. MikroTik, OLT, Linux, Zabbix, Docker.");
+      print("Scrolling to ABOUT…"); go('about');
+    },
+    career: function(){
+      print("Support Engineer (NOC) @ Xplore Net BD · DevOps Intern (Grade A)");
+      print("Scrolling to CAREER…"); go('career');
+    },
+    projects: function(){
+      print("zabbix-grafana-lab/  frr-bgp-lab/  mikrotik-home-lab/  linux-server-lab/");
+      print("Scrolling to PROJECTS…"); go('projects');
+    },
+    skills: function(){
+      skills.forEach(function(s){ print("  " + s[0] + " — " + s[2].toLowerCase()); });
+      go('skills');
+    },
+    contact: function(){
+      print("Email    soikotr0@gmail.com");
+      print("LinkedIn linkedin.com/in/saikotchandrabarmon");
+      print("GitHub   github.com/soikot026");
+      print("Website  saikot.xyz");
+      go('contact');
+    },
+    whoami: function(){ print("guest — but you could be my next employer. Type 'contact'."); },
+    date: function(){ print(new Date().toString()); },
+    ls: function(){ print("about.txt  career.log  projects/  skills  contact.txt"); },
+    pwd: function(){ print("/home/saikot"); },
+    clear: function(){ out.innerHTML = ""; },
+    exit: function(){ print("logout — thanks for visiting. (The page stays, though.)"); }
+  };
+
+  function run(raw){
+    var cmd = raw.trim();
+    if(!cmd) return;
+    printCmd(cmd);
+    history.unshift(cmd); hIdx = -1;
+    var lower = cmd.toLowerCase();
+    if(lower === 'sudo hire-me' || lower === 'sudo hire me'){
+      print("[sudo] permission granted ✔");
+      print("Excellent choice. Email: soikotr0@gmail.com — Saikot replies fast, even on night duty.");
+      go('contact');
+    } else if(lower.indexOf('echo ') === 0){
+      print(cmd.slice(5));
+    } else if(commands[lower]){
+      commands[lower]();
+    } else {
+      print("bash: " + cmd.split(' ')[0] + ": command not found. Type 'help'.");
+    }
+    input.value = "";
+  }
+
+  form.addEventListener('submit', function(e){ e.preventDefault(); run(input.value); });
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowUp'){ e.preventDefault(); if(hIdx < history.length-1){ hIdx++; input.value = history[hIdx]; } }
+    if(e.key === 'ArrowDown'){ e.preventDefault(); if(hIdx > 0){ hIdx--; input.value = history[hIdx]; } else { hIdx = -1; input.value = ""; } }
+  });
+  document.querySelectorAll('.chips button').forEach(function(b){
+    b.addEventListener('click', function(){ run(b.getAttribute('data-cmd')); });
+  });
+
+  print("Welcome to saikot.xyz — type 'help' to explore.");
+})();
+</script>
+</body>
+</html>
